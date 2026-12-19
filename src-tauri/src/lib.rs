@@ -1,4 +1,4 @@
-// Smoke test jalur IPC frontend↔Rust; pertahankan sampai ada command nyata (lihat AGENTS.md).
+// IPC smoke test (frontend↔Rust). Keep until a real command replaces it — see AGENTS.md.
 #[tauri::command]
 fn greet(name: &str) -> String {
     format!("Hello, {}! You've been greeted from Rust!", name)

@@ -1,38 +1,42 @@
-# voice-chat-bot — aturan kerja agent
+# voice-chat-bot — agent rules
 
-Tauri 2. Frontend vanilla di `src/` (tanpa bundler, tanpa Node). Rust di `src-tauri/`.
-Fitur voice-chat **belum ada**: `greet` satu-satunya Tauri command, fungsinya smoke test jalur IPC frontend↔Rust. Perlakukan sebagai tracer bullet — pertahankan sampai ada command nyata, lalu hapus.
+Tauri 2 app. Vanilla frontend in `src/` (no bundler, no Node). Rust backend in `src-tauri/`.
+No voice-chat feature exists yet. `greet` is the only Tauri command — IPC smoke test only. Treat it as a tracer bullet: keep it until a real command replaces it, then delete it in the same commit.
 
-Dua kata kunci dipakai harfiah di seluruh repo:
+Language rule: all agent-facing docs, code comments, commit messages, and identifiers in this repo are English. User-facing UI copy follows the product, not this rule.
 
-- **hijau** — `scripts/check.ps1` keluar dengan kode 0.
-- **jadi** — perilaku benar-benar jalan end-to-end (UI, IPC, Rust), bukan stub, bukan TODO, bukan mock.
+Two terms used literally across the repo:
 
-## Environment
+- **green** — `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo check` all pass on `src-tauri`.
+- **done** — behavior works end-to-end (UI, IPC, Rust). No stubs, no TODO placeholders, no mocks left behind.
 
-- Toolchain Rust tinggal di repo: `.cargo/` + `.rustup/` (gitignored). Selalu lewat `scripts/*.ps1` — script itu menyetel `CARGO_HOME`/`RUSTUP_HOME` lokal lalu memakai `cargo.exe` dari sana. Di mesin lain tanpa folder itu, script jatuh ke `cargo` di PATH.
-- `.cargo/config.toml` mematok `target-dir` ke path absolut drive G:. File itu mesin-spesifik dan gitignored; hasilkan ulang per mesin, jangan commit.
-- Node tidak terinstall di mesin ini. Frontend tetap vanilla HTML/CSS/JS; bundler atau framework hanya masuk bila ada alasan tertulis di pesan commit.
+## Environment facts an agent cannot guess
 
-## Alur kerja
+- The Rust toolchain lives inside this repo: `.cargo/` + `.rustup/` (gitignored). Before any cargo command, set `CARGO_HOME=<repo>\.cargo` and `RUSTUP_HOME=<repo>\.rustup`, then call `<repo>\.cargo\bin\cargo.exe`. Without those env vars, cargo fails with "no default toolchain configured".
+- `.cargo/config.toml` pins `target-dir` to an absolute `G:/...` path and exists ignored. It is machine-specific: regenerate per machine, never commit it.
+- Node is not installed on this machine. The frontend stays vanilla HTML/CSS/JS. A bundler or framework enters only with a written reason in the commit message.
+- JS syntax has no automated check on this machine (no Node/Bun/Deno; Windows JScript is ES3 and cannot parse `async`/`await`/arrow functions). Verify JS changes by reading, and by running the app for UI/IPC changes.
 
-1. Baca file yang akan diubah dan pemanggilnya sebelum mengubah apa pun.
-2. Ubah sekecil mungkin yang menyelesaikan permintaan. Satu commit = satu maksud.
-3. Jalankan `scripts/check.ps1` sampai **hijau**.
-4. Perubahan UI/IPC: jalankan `scripts/dev.ps1` dan pastikan tidak ada error di konsol webview maupun terminal. Perubahan yang tak teramati runtime cukup dibuktikan langkah 3.
-5. Laporan akhir menyebut apa yang diverifikasi dengan perintah apa. Klaim tanpa bukti ditulis sebagai belum terverifikasi.
+## Workflow
 
-## Bentuk perubahan yang diterima
+1. Read the file you will change and its callers before changing anything.
+2. Make the smallest change that satisfies the request. One commit = one intent.
+3. Run the green gate: `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo check` (manifest: `src-tauri/Cargo.toml`). Fix warnings in code you touched; never suppress them.
+4. For UI/IPC changes, run `cargo tauri dev` and confirm no errors in the webview console or terminal. Changes not observable at runtime are proven by step 3 alone.
+5. The final report names what was verified and with which command. Any claim without evidence is reported as unverified.
 
-- Command Tauri baru selalu tiga bagian dalam satu commit: handler di `src-tauri/src/lib.rs`, izin eksplisit di `src-tauri/capabilities/default.json`, pemanggil di frontend. Ketiganya hadir, atau ketiganya tidak.
-- Dependency baru terpakai di commit yang sama dengan penambahannya. Versi dipin seketat yang dibutuhkan (`"2"` untuk Tauri, versi minor untuk crate kecil).
-- Kode yang mati karena perubahanmu ikut terhapus di commit yang sama: handler tanpa pemanggil, CSS tanpa elemen, aset tanpa referensi, file tanpa isi.
-- Komentar menulis *kenapa*, bukan *apa*. Baris kode yang sudah menjelaskan dirinya tidak dapat komentar pendamping.
-- `expect`/`panic!` hanya untuk invariant startup yang membuat app mustahil jalan tanpa itu. Error lain naik ke UI lewat status yang terbaca pengguna.
-- Permission capability sekecil yang dipakai command itu. `core:default` dan `opener:default` yang sudah ada adalah plafon, bukan titik awal untuk tambahan baru.
-- Bila ragu antara pola existing dan pola baru, pola existing menang. Pola kedua lahir hanya ketika pola pertama terbukti tidak cukup, dengan alasan di pesan commit.
+## Accepted change shape
 
-## Selesai artinya
+- A new Tauri command always lands as three parts in one commit: handler in `src-tauri/src/lib.rs`, explicit permission in `src-tauri/capabilities/default.json`, caller in the frontend. All three present, or none.
+- A new dependency is used in the same commit that adds it. Pin versions as tight as the API needs (`"2"` for Tauri, minor versions for small crates).
+- Code your change kills dies in the same commit: handlers without callers, CSS without elements, assets without references, empty files.
+- Comments state *why*, never *what*. No comment accompanies a line that already explains itself.
+- `expect`/`panic!` only for startup invariants without which the app cannot run. Every other error surfaces to the UI as a user-readable status.
+- Capability permissions stay as small as the command needs. Existing `core:default` / `opener:default` are a ceiling, not a starting point for additions.
+- When torn between an existing pattern and a new one, the existing pattern wins. A second pattern is born only when the first is demonstrably insufficient, with the reason in the commit message.
 
-- `scripts/check.ps1` hijau, dan untuk perubahan UI/IPC `scripts/dev.ps1` bersih.
-- Tidak ada file `.cargo/`, `.rustup/`, `.tmp/`, atau `target/` yang ikut ter-commit (`git status` bersih setelah commit adalah bukti terakhir).
+## Done means
+
+- Green gate passes; for UI/IPC changes `cargo tauri dev` runs clean.
+- `git status` is clean after commit — proof that no `.cargo/`, `.rustup/`, `.tmp/`, or `target/` paths entered the repository.
+- Committed and pushed when the user asked for a commit; otherwise left as a clean working tree diff against HEAD.

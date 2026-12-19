@@ -1,29 +1,19 @@
 # voice-chat-bot
 
-Tauri 2 desktop app. Frontend vanilla (`src/`, tanpa bundler). Rust backend di `src-tauri/`.
+Tauri 2 desktop app. Vanilla frontend (`src/`, no bundler). Rust backend in `src-tauri/`.
 
-Status: scaffold Tauri dari template (`greet` = satu-satunya command, smoke test IPC). Fitur voice-chat belum ditulis.
+Status: scaffold from the Tauri template (`greet` is the only command, an IPC smoke test). The voice-chat feature is not written yet.
 
-## Menjalankan
+## Running
 
-Di mesin ini toolchain Rust lokal (`.cargo/`, `.rustup/`, gitignored); script menyetel environment-nya sendiri.
-
-```powershell
-# dev loop (cargo tauri dev)
-powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
-
-# verifikasi: rustfmt --check, clippy -D warnings, cargo check, sintaks JS
-powershell -ExecutionPolicy Bypass -File scripts\check.ps1
-```
-
-Di mesin lain: install Rust stable + Tauri CLI prerequisites (https://tauri.app/start/prerequisites/), lalu `cargo tauri dev` dari `src-tauri/`.
-
-## Aturan kerja
-
-[AGENTS.md](AGENTS.md) adalah satu-satunya sumber aturan untuk agent maupun manusia yang mengedit dengan agent. Istilah **hijau** dan **jadi** didefinisikan di sana.
-
-Hook commit lokal (opsional tapi disarankan):
+Install the Rust stable toolchain and the Tauri prerequisites for your OS (https://tauri.app/start/prerequisites/), then:
 
 ```sh
-git config core.hooksPath .githooks
+cargo tauri dev   # from src-tauri/
 ```
+
+On the development machine this repo was created on, the toolchain lives locally in `.cargo/` / `.rustup/` and the launch env vars are documented in [AGENTS.md](AGENTS.md).
+
+## Agent rules
+
+[AGENTS.md](AGENTS.md) is the single source of agent rules (environment, workflow, definition of done). [CLAUDE.md](CLAUDE.md) points Claude Code at it.

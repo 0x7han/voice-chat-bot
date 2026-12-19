@@ -1,3 +1,3 @@
 # CLAUDE.md
 
-Ikuti [AGENTS.md](AGENTS.md) — aturan kerja, environment, dan kriteria selesai proyek ini tinggal di sana sebagai satu sumber kebenaran.
+Follow [AGENTS.md](AGENTS.md). Agent rules, environment facts, and the definition of done live there as the single source of truth.
