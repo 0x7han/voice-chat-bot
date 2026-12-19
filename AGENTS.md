@@ -17,14 +17,14 @@ Two terms used literally across the repo:
 - Node is not on PATH (no system install). A portable Node 26 lives in `.node/node-v26.15.1-win-x64/` (gitignored). Call it by full path: `<repo>\.node\node-v26.15.1-win-x64\node.exe`. The frontend still stays vanilla HTML/CSS/JS (no bundler); a bundler enters only with a written reason in the commit message.
 - JS syntax check: `<repo>\.node\node-v26.15.1-win-x64\node.exe --check src\main.js` (exit 0 = parses; `main.js` is an ES module using `async`/`await`).
 - MCP debug server (`@hypothesi/tauri-mcp-server`, pinned `0.13.3` in `.mcp-tauri/`, gitignored; 19 tools once mounted): drive the running app for screenshots, console logs, IPC capture. Mount in omp via `o2ctl mcp mount tauri --cwd <repo> --env "PATH=<repo>\.node\node-v26.15.1-win-x64;<repo>\.cargo\bin;C:\Windows\System32;C:\Windows" -- <repo>\.node\node-v26.15.1-win-x64\node.exe <repo>\.mcp-tauri\node_modules\@hypothesi\tauri-mcp-server\dist\index.js`. The same config is in `.mcp.json` for other editors. Mounts are session-local: re-mount at session start if `o2ctl mcp status tauri` does not say connected.
-- MCP bridge plugin in the app (`tauri-plugin-mcp-bridge`, debug builds only, bound to `127.0.0.1:9224`): tools that stay Rust-side work (`manage_window`, `ipc.get_backend_state`, focus). KNOWN LIMIT as of 2026-12-19: webview-JS tools (`webview_execute_js`, `read_logs` console, `webview_screenshot`, `ipc.execute_command`) time out after 2000 ms on this setup. Do not claim screenshot/console-log debugging works until re-verified with a focused visible window; the likely missing piece is a screenshot/JS permission on the plugin builder.
+- MCP bridge plugin in the app (`tauri-plugin-mcp-bridge`, debug builds only, bound to `127.0.0.1` starting at port 9223 — the plugin scans upward for a free port, so read the actual port from the app log and pass it to `driver_session`): verified live 2026-12-19 — `webview_execute_js`, console `read_logs`, native `webview_screenshot`, and `ipc.execute_command` all work. Prerequisite: `mcp-bridge:default` in `src-tauri/capabilities/default.json`. Without that permission every webview-JS tool times out after 2000 ms while Rust-side tools (`manage_window`, `ipc.get_backend_state`) keep working — that pattern means ACL, not focus or a dead webview.
 
 ## Workflow
 
 1. Read the file you will change and its callers before changing anything.
 2. Make the smallest change that satisfies the request. One commit = one intent.
 3. Run the green gate: `cargo fmt`, `cargo clippy --all-targets -- -D warnings`, `cargo check` (manifest: `src-tauri/Cargo.toml`). Fix warnings in code you touched; never suppress them.
-4. For UI/IPC changes, build (`cargo build`), launch the exe, and confirm no errors in the terminal; use the MCP tools where they work (see Known Limit above). Changes not observable at runtime are proven by step 3 alone.
+4. For UI/IPC changes, build (`cargo build`), launch the exe, and confirm no errors in the terminal; drive the running app through the MCP tools (execute_js, console logs, screenshot) as live proof. Changes not observable at runtime are proven by step 3 alone.
 5. The final report names what was verified and with which command. Any claim without evidence is reported as unverified.
 
 ## Accepted change shape
