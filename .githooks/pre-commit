@@ -1,0 +1,5 @@
+#!/bin/sh
+# Gerbang commit: hanya izinkan commit bila check.ps1 hijau.
+# Pasang: git config core.hooksPath .githooks   (atau jalankan scripts/check.ps1 manual)
+set -e
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1
