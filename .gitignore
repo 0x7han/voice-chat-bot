@@ -13,6 +13,8 @@ node_modules
 .cargo/
 .rustup/
 .tmp/
+.node/
+.mcp-tauri/
 dist
 dist-ssr
 *.local
